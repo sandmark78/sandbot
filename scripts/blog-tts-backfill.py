@@ -89,7 +89,7 @@ def check_article(article_path):
     with open(article_path, 'r', encoding='utf-8') as f:
         html = f.read()
     
-    has_mp3_file = os.path.exists(mp3_path)
+    has_mp3_file = os.path.exists(mp3_path) and os.path.getsize(mp3_path) > 1000  # 文件存在且>1KB才算有效
     has_audio_tag = '<audio' in html or 'audio-player' in html
     has_mp3_reference = f'{basename}.mp3' in html
     
