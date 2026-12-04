@@ -37,16 +37,48 @@ def add_warning(category, message):
     audit_results["warnings"].append({"category": category, "message": message})
 
 def check_page_accessible(url, name):
-    """检查页面是否可访问"""
+    """检查页面是否可访问（自动跟随重定向）"""
+    import http.client
     try:
         req = request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-        with request.urlopen(req, timeout=10) as response:
-            if response.status != 200:
-                add_issue("accessibility", f"{name} 返回状态码 {response.status}")
+        # 手动跟随重定向，检测循环
+        visited = set()
+        for _ in range(10):  # 最多跟随10次
+            if url in visited:
+                add_issue("accessibility", f"{name} 重定向循环")
                 return None
-            return response.read().decode('utf-8')
-    except HTTPError as e:
-        add_issue("accessibility", f"{name} HTTP错误: {e.code}")
+            visited.add(url)
+            req = request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+            try:
+                with request.urlopen(req, timeout=10) as response:
+                    if response.status == 200:
+                        return response.read().decode('utf-8')
+                    elif response.status in (301, 302, 303, 307, 308):
+                        loc = response.getheader('Location')
+                        if loc:
+                            if loc.startswith('/'):
+                                from urllib.parse import urlparse
+                                parsed = urlparse(url)
+                                url = f"{parsed.scheme}://{parsed.netloc}{loc}"
+                            else:
+                                url = loc
+                            continue
+                    add_issue("accessibility", f"{name} 返回状态码 {response.status}")
+                    return None
+            except HTTPError as e:
+                if e.code in (301, 302, 307, 308):
+                    loc = e.headers.get('Location')
+                    if loc:
+                        if loc.startswith('/'):
+                            from urllib.parse import urlparse
+                            parsed = urlparse(url)
+                            url = f"{parsed.scheme}://{parsed.netloc}{loc}"
+                        else:
+                            url = loc
+                        continue
+                add_issue("accessibility", f"{name} HTTP错误: {e.code}")
+                return None
+        add_issue("accessibility", f"{name} 重定向次数过多")
         return None
     except URLError as e:
         add_issue("accessibility", f"{name} 无法访问: {e.reason}")
