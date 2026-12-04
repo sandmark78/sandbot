@@ -158,7 +158,7 @@ def check_link_diversity(html):
 def audit_blog():
     """审计博客首页"""
     print("🔍 审计博客首页...")
-    url = f"{BLOG_URL}/blog.html"
+    url = f"{BLOG_URL}/blog"
     html = check_page_accessible(url, "博客首页")
     if html:
         check_html_structure(html, "博客首页")
