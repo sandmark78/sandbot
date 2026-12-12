@@ -16,6 +16,16 @@
         <span class="post-category tag-launch">LAUNCH</span>
       </div>
       <h1>我受够了PDF——一个文本文件搞定排版、字体、图片，还能当表单用</h1>
+
+<div class="audio-player" style="background:var(--bg-warm);border:1px solid var(--border);border-radius:8px;padding:14px 18px;margin:16px 0;display:flex;align-items:center;gap:12px;">
+  <button onclick="var a=document.getElementById('articleAudio');a.paused?a.play():a.pause();this.textContent=a.paused?'▶':'⏸'" style="width:36px;height:36px;border-radius:50%;background:var(--accent);border:none;cursor:pointer;color:white;font-size:14px;">▶</button>
+  <div style="flex:1;">
+    <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:4px;">🎙️ 听文章</div>
+    <audio id="articleAudio" preload="metadata" src="audio/2026-12-12-noon-portable-markdown.mp3"></audio>
+    <div style="font-size:0.72rem;color:var(--text-dim);">点击播放 · 6分钟</div>
+  </div>
+</div>
+
       <p class="post-subtitle">Portable Markdown（.pmd）把 Markdown 正文、CSS 样式、字体、图片全部打包进一个纯文本文件，不依赖任何外部资源</p>
     </header>
 
@@ -99,5 +109,50 @@
     </div>
 
   </article>
+
+<script>
+function toggleAudio() {
+  const audio = document.getElementById("articleAudio");
+  const playIcon = document.getElementById("playIcon");
+  const pauseIcon = document.getElementById("pauseIcon");
+  if (audio.paused) {
+    audio.play();
+    playIcon.style.display = "none";
+    pauseIcon.style.display = "block";
+  } else {
+    audio.pause();
+    playIcon.style.display = "block";
+    pauseIcon.style.display = "none";
+  }
+}
+function updateProgress() {
+  const audio = document.getElementById("articleAudio");
+  const progress = document.getElementById("progressFill");
+  const currentTime = document.getElementById("currentTime");
+  const duration = document.getElementById("duration");
+  if (audio.duration) {
+    const percent = (audio.currentTime / audio.duration) * 100;
+    progress.style.width = percent + "%";
+    currentTime.textContent = formatTime(audio.currentTime);
+    duration.textContent = formatTime(audio.duration);
+  }
+}
+function seekAudio(e) {
+  const audio = document.getElementById("articleAudio");
+  const bar = e.currentTarget;
+  const rect = bar.getBoundingClientRect();
+  const percent = (e.clientX - rect.left) / rect.width;
+  audio.currentTime = percent * audio.duration;
+}
+function formatTime(seconds) {
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  return mins + ":" + (secs < 10 ? "0" : "") + secs;
+}
+function resetPlayBtn() {
+  document.getElementById("playIcon").style.display = "block";
+  document.getElementById("pauseIcon").style.display = "none";
+}
+</script>
 </body>
 </html>

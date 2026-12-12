@@ -118,11 +118,10 @@ function resetPlayBtn() {
     if '/* Audio Player */' not in html:
         html = html.replace('</style>', audio_css + '</style>')
     
-    # 2. 添加播放器 HTML（在 article-meta 之后）
-    # 找到 article-meta 的结束标签
-    meta_end = html.find('</div>', html.find('class="article-meta"'))
-    if meta_end != -1:
-        insert_pos = meta_end + 6  # </div> 的长度
+    # 2. 添加播放器 HTML（在 </h1> 之后）
+    h1_end = html.find('</h1>')
+    if h1_end != -1:
+        insert_pos = h1_end + 5  # </h1> 的长度
         html = html[:insert_pos] + audio_html + html[insert_pos:]
     
     # 3. 添加 JavaScript（在 </body> 之前）
