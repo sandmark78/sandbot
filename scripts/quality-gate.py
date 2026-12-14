@@ -49,20 +49,21 @@ MIN_TEXT_CHARS = 3000  # 最低正文字数（生成语音的阈值）
 MIN_WORD_COUNT = 1500  # 最低中文字数
 
 # V4 模板必须元素 (regex, description, severity: error|warning)
+# 兼容新旧两种模板：旧(.site-header/.article-meta) 新(.post-header/.post-meta)
 V4_REQUIRED = [
     (r'<meta\s+[^>]*name="viewport"', "viewport meta 标签", "error"),
     (r'<meta\s+charset="UTF-8"', "charset UTF-8", "error"),
     (r'<title>[^<]+</title>', "非空 <title>", "error"),
-    (r'class="site-header"', ".site-header 头部", "error"),
-    (r'class="article-title"', ".article-title 标题", "error"),
-    (r'class="article-meta"', ".article-meta 元信息", "error"),
-    (r'class="(post-body|article-body|article-content|container)"', "文章主体区域", "error"),
-    (r'class="site-footer"', ".site-footer 底部", "error"),
+    (r'class="(site-header|post-header)"', "头部区域", "error"),
+    (r'class="(article-title|post-title)"', "标题", "error"),
+    (r'class="(article-meta|post-meta)"', "元信息", "error"),
+    (r'class="(post-body|article-body|article-content|post-content|container)"', "文章主体区域", "error"),
+    (r'class="(site-footer|post-footer)"', "底部区域", "error"),
 ]
 
 V4_RECOMMENDED = [
-    (r'class="article-subtitle"', ".article-subtitle 副标题", "warning"),
-    (r'class="quick-glance"', ".quick-glance 速览框", "warning"),
+    (r'class="(article-subtitle|post-subtitle)"', "副标题", "warning"),
+    (r'class="(quick-glance|post-quick-glance)"', "速览框", "warning"),
     (r'<nav[^>]*>', "<nav> 导航栏", "warning"),
     (r'class="overline"', ".overline 分类标签", "warning"),
 ]
