@@ -177,3 +177,36 @@ echo "https://sandbot.cgfan.com/posts/${ARTICLE_BASE}"
 echo ""
 echo "🔗 博客首页："
 echo "https://sandbot.cgfan.com/blog"
+
+# 验证步骤：确保articles.json包含新文章
+echo ""
+echo "🔍 验证articles.json..."
+if ! grep -q "$ARTICLE_BASE" articles.json; then
+  echo "⚠️  articles.json未包含新文章，自动同步..."
+  python3 -c "
+import json, re
+from pathlib import Path
+posts = Path('posts')
+articles = []
+for f in sorted(posts.glob('*.html'), reverse=True):
+    name = f.stem
+    c = f.read_text(errors='ignore')
+    title_m = re.search(r'<h1[^>]*>(.*?)</h1>', c)
+    title = title_m.group(1).strip() if title_m else name
+    date_m = re.search(r'post-date\">(\d{4}-\d{2}-\d{2})', c) or re.search(r'(\d{4}-\d{2}-\d{2})', c[:3000])
+    date = date_m.group(1) if date_m else ''
+    desc_m = re.search(r'article-subtitle[^>]*>(.*?)</p>', c) or re.search(r'post-subtitle[^>]*>(.*?)</p>', c)
+    desc = desc_m.group(1).strip()[:200] if desc_m else ''
+    cat_m = re.search(r'tag-(\w+)', c)
+    cat_map = {'early':'🌅 早鸟','noon':'☀️ 午间','afternoon':'🌤️ 下午','evening':'🌙 晚间','night':'🌙 晚间','hot':'🔥 热点','security':'🔒 安全','infra':'🏗️ 基础设施'}
+    category = cat_map.get(cat_m.group(1), '📝 文章') if cat_m else '📝 文章'
+    wc = len(re.sub(r'<[^>]+>', '', c))
+    read_time = max(3, wc // 300)
+    articles.append({'filename': f.name, 'title': title[:100], 'date': date, 'category': category, 'description': desc, 'read_time': f'{read_time} 分钟', 'url': f'/posts/{name}'})
+with open('articles.json', 'w') as f:
+    json.dump(articles, f, ensure_ascii=False, indent=2)
+print(f'✅ articles.json已同步：{len(articles)} 篇')
+"
+else
+  echo "✅ articles.json已包含新文章"
+fi
