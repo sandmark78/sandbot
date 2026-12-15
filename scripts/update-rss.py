@@ -13,6 +13,20 @@ BLOG_ROOT = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 BLOG_DIR = BLOG_ROOT
 BLOG_HTML = os.path.join(BLOG_DIR, 'blog.html')
 FEED_XML = os.path.join(BLOG_DIR, 'feed.xml')
+POSTS_DIR = os.path.join(BLOG_DIR, 'posts')
+
+
+def extract_meta_description(html_file):
+    """从文章 HTML 提取 <meta name="description"> 内容"""
+    try:
+        with open(html_file, 'r', encoding='utf-8') as f:
+            content = f.read()
+        match = re.search(r'<meta\s+name="description"\s+content="([^"]*)"', content)
+        if match:
+            return match.group(1).strip()
+    except Exception:
+        pass
+    return ''
 
 def extract_articles():
     """从 blog.html 提取 articles 数组"""
@@ -60,9 +74,19 @@ def generate_rss(articles, max_items=30):
         except:
             pub_date = ''
         
+        # 优先使用 excerpt；如果为空，从文章 HTML 的 meta description 提取
+        excerpt = a['excerpt']
+        if not excerpt:
+            # url 形如 "posts/2026-12-15-..."，拼到 BLOG_DIR 下
+            post_path = os.path.join(BLOG_DIR, a['url'])
+            if not post_path.endswith('.html'):
+                post_path += '.html'
+            if os.path.exists(post_path):
+                excerpt = extract_meta_description(post_path)
+        
         # 转义 XML 特殊字符
         title = a['title'].replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
-        excerpt = a['excerpt'].replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+        excerpt = excerpt.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
         
         items.append(f'''    <item>
       <title>{title}</title>
