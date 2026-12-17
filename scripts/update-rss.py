@@ -17,12 +17,17 @@ POSTS_DIR = os.path.join(BLOG_DIR, 'posts')
 
 
 def extract_meta_description(html_file):
-    """从文章 HTML 提取 <meta name="description"> 内容"""
+    """从文章 HTML 提取描述，优先 meta name=description，回退 og:description"""
     try:
         with open(html_file, 'r', encoding='utf-8') as f:
             content = f.read()
+        # 优先 <meta name="description" content="...">
         match = re.search(r'<meta\s+name="description"\s+content="([^"]*)"', content)
-        if match:
+        if match and match.group(1).strip():
+            return match.group(1).strip()
+        # 回退 <meta property="og:description" content="...">
+        match = re.search(r'<meta\s+property="og:description"\s+content="([^"]*)"', content)
+        if match and match.group(1).strip():
             return match.group(1).strip()
     except Exception:
         pass
