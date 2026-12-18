@@ -35,7 +35,7 @@ if [ "$DIFF" -gt 2 ] || [ "$DIFF" -lt -2 ]; then
 fi
 
 # 检查3: feed.xml 质量
-EMPTY_DESC=$(grep -c '<description></description>' feed.xml 2>/dev/null || echo 0)
+EMPTY_DESC=$(grep -c '<description></description>' feed.xml 2>/dev/null) || EMPTY_DESC=0
 if [ "$EMPTY_DESC" -gt 0 ]; then
     ISSUES=$((ISSUES + 1))
 fi
