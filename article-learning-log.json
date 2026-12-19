@@ -1,7 +1,7 @@
 {
   "version": 1,
   "created": "2026-12-13T07:00:00Z",
-  "lastUpdated": "2026-12-18T07:00:00Z",
+  "lastUpdated": "2026-12-19T07:00:00Z",
   "note": "评分基础设施（*.score.json）不存在，改用 quality-gate.py 实时评分。",
   "scoringMethod": "quality-gate.py (阻断错误数 + 警告数 + 字数)",
   "articlesEvaluated": [
@@ -118,6 +118,54 @@
       "verdict": "🔴 未通过",
       "status": "learned",
       "lesson": "旧模板文章（无V4/无音频/字数偏低），可能是管道切换期间的遗留产物。"
+    },
+    {
+      "file": "2026-12-18-rune-native-desktop.html",
+      "date": "2026-12-18",
+      "title": "Rune原生桌面应用",
+      "totalChars": 11734,
+      "chineseChars": 2886,
+      "audioGenerated": false,
+      "v4Template": false,
+      "verdict": "🔴 未通过（无音频/无V4/字数偏低）",
+      "status": "learned",
+      "lesson": "12/18产出恢复但质量回退：无音频、无V4、字数2886低于4000 baseline。"
+    },
+    {
+      "file": "2026-12-18-mistral-5-nano-flash.html",
+      "date": "2026-12-18",
+      "title": "Mistral 5 Nano Flash",
+      "totalChars": 11808,
+      "chineseChars": 1977,
+      "audioGenerated": false,
+      "v4Template": false,
+      "verdict": "🔴 未通过（无音频/无V4/字数严重不足）",
+      "status": "learned",
+      "lesson": "字数1977严重低于4000 baseline，无音频无V4。12/17的合规标准完全丢失。"
+    },
+    {
+      "file": "2026-12-19-early-gemini-helium.html",
+      "date": "2026-12-19",
+      "title": "Gemini Helium",
+      "totalChars": 12863,
+      "chineseChars": 3560,
+      "audioGenerated": false,
+      "v4Template": false,
+      "verdict": "🔴 未通过（无音频/无V4）",
+      "status": "learned",
+      "lesson": "字数3560接近baseline但仍不达标，关键是无音频无V4——12/17的修复成果完全丢失。"
+    },
+    {
+      "file": "2026-12-19-noon-cockroachdb-closed-source.html",
+      "date": "2026-12-19",
+      "title": "CockroachDB闭源事件",
+      "totalChars": 10664,
+      "chineseChars": 2388,
+      "audioGenerated": false,
+      "v4Template": false,
+      "verdict": "🔴 未通过（无音频/无V4/字数偏低）",
+      "status": "learned",
+      "lesson": "字数2388低于baseline，无音频无V4。连续4篇文章全部不合规。"
     }
   ],
   "learningPoints": [
@@ -228,14 +276,32 @@
       "date": "2026-12-18",
       "point": "6天累计9篇文章（日均1.5篇），最后2天加速到日均2篇。但12/18出现中断。产出节奏不稳定，可能与内容源/管道调度有关。",
       "action": "建立产出节奏baseline：日均1-2篇为正常范围。连续2天零产出触发管道健康检查。"
+    },
+    {
+      "id": 19,
+      "date": "2026-12-19",
+      "point": "12/17的V4+音频\"修复\"是假象。12/18-19连续4篇文章全部无V4、无音频。管道并未真正稳定，12/17可能是手动干预或特殊配置下的产物，后续文章又回到旧模式。",
+      "action": "重新排查文章生成管道：确认V4模板引用和音频生成步骤是否仍在执行路径中。12/17的合规条件需要复现并固化到脚本。"
+    },
+    {
+      "id": 20,
+      "date": "2026-12-19",
+      "point": "中文字数从12/17峰值4417回落到12/18-19平均2703（-39%）。4000字baseline未被固化为硬性要求，生成脚本可能仍使用旧参数。",
+      "action": "检查generate-article脚本的字数目标参数，确保≥4000中文字是硬编码约束而非仅靠quality-gate事后检查。"
+    },
+    {
+      "id": 21,
+      "date": "2026-12-19",
+      "point": "产出节奏恢复（12/18两篇+12/19两篇），但质量全面回退。说明管道能产出文章，但产出的是\"低配版\"——有内容但缺包装（音频/V4模板）。",
+      "action": "区分管道两个独立问题：A)内容生成（已恢复）vs B)质量包装（音频+V4+字数，已回退）。优先修复B，因为A已证明可用。"
     }
   ],
   "summary": {
-    "totalEvaluated": 9,
-    "learned": 8,
+    "totalEvaluated": 13,
+    "learned": 12,
     "abandoned": 1,
     "pending": 0,
-    "passRate": "78%（7/9通过完整标准，2篇内容通过但缺V4）",
-    "note": "12/18无新文章产出，管道状态需确认。V4合规已连续2天稳定（12/17两篇）。*.score.json方案正式放弃（第8天）。中文字数稳定在4000+水平。"
+    "passRate": "31%（4/13通过完整标准）——最近4篇全部未通过",
+    "note": "12/18-19产出恢复（日均2篇）但质量全面回退：连续4篇无音频/无V4/字数低于4000 baseline。12/17的合规修复被证明是暂时的。"
   }
 }
