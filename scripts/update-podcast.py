@@ -11,7 +11,7 @@ import glob
 
 BLOG_DIR = '/home/node/.openclaw/workspace/sandbot-blog'
 PODCAST_FILE = os.path.join(BLOG_DIR, 'podcast.html')
-AUDIO_DIR = os.path.join(BLOG_DIR, 'posts/audio')
+AUDIO_DIR = '/home/node/.openclaw/workspace/sandbot-audio'
 POSTS_DIR = os.path.join(BLOG_DIR, 'posts')
 
 # 播客条目模板
@@ -87,11 +87,14 @@ def main():
         print("错误：找不到播客列表开始位置")
         return
     
-    # 找到播客列表结束位置（</div> before site-footer）
-    list_end_marker = '</div>\n<footer class="site-footer">'
-    list_end = podcast_content.find(list_end_marker)
-    
-    if list_end == -1:
+    # 找到播客列表结束位置（最后一个 podcast-item 的 </div> before site-footer）
+    # 兼容空行 variations
+    import re as _re
+    footer_match = _re.search(r'</div>\s*\n\s*<footer class="site-footer">', podcast_content)
+    if footer_match:
+        # list_end 指向最后一个 </div> 的结尾
+        list_end = footer_match.start() + len('</div>')
+    else:
         print("错误：找不到播客列表结束位置")
         return
     
