@@ -125,18 +125,16 @@ def main():
         return
     
     # 找到播客列表结束位置
-    # 查找最后一个 </div> 在 podcast-list 之后
-    list_end_marker = '</div>\n</div>\n<footer'
-    list_end = podcast_content.find(list_end_marker)
+    # 使用正则匹配最后一个 podcast-item 的 </div> 和 <footer 之间的内容
+    end_pattern = re.compile(r'</div>\s*<footer')
+    end_match = end_pattern.search(podcast_content)
     
-    if list_end == -1:
-        # 尝试另一个结束标记
-        list_end_marker = '</div>\n<footer'
-        list_end = podcast_content.find(list_end_marker)
-    
-    if list_end == -1:
+    if end_match is None:
         print("错误：找不到播客列表结束位置")
         return
+    
+    # list_end 指向最后一个 podcast-item 的 </div> 之后
+    list_end = end_match.start() + len('</div>')
     
     # 构建新的播客列表
     new_list = ''.join(entries)
