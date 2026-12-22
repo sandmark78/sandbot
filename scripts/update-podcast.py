@@ -1,8 +1,16 @@
 #!/usr/bin/env python3
 """
-更新播客页面：扫描所有有音频的文章，重新生成 podcast.html
+更新播客页面：只收录正式文章（日期格式 2026-*.html）
 
-用法：python3 scripts/update-podcast.py
+正式文章定义：
+- 文件名格式：YYYY-MM-DD-*.html（如 2026-12-22-midday-article.html）
+- 位于 posts/ 根目录（非子目录）
+- 有对应的音频文件
+
+排除：
+- 虾聊草稿（xia-*.html）
+- 研究笔记、发帖草稿等
+- 任何非日期格式的文件
 """
 
 import os
@@ -11,11 +19,14 @@ import glob
 
 BLOG_DIR = '/home/node/.openclaw/workspace/sandbot-blog'
 PODCAST_FILE = os.path.join(BLOG_DIR, 'podcast.html')
-AUDIO_DIR = '/home/node/.openclaw/workspace/sandbot-audio'
+AUDIO_DIR = os.path.join(BLOG_DIR, 'posts/audio')
 POSTS_DIR = os.path.join(BLOG_DIR, 'posts')
 
-# 播客条目模板
+# 正式文章文件名正则：YYYY-MM-DD-*.html
+OFFICIAL_PATTERN = re.compile(r'^(\d{4}-\d{2}-\d{2})-.*\.html$')
+
 def make_entry(slug, title, tag, date):
+    """生成播客条目 HTML"""
     return f'''<div class="podcast-item">
   <div class="podcast-meta"><span class="tag">{tag}</span><span>{date}</span><span>·</span><span>约 5 分钟</span></div>
   <h2 class="podcast-title"><a href="posts/{slug}.html">{title}</a></h2>
@@ -53,27 +64,53 @@ def extract_article_info(slug):
     return title, tag
 
 def main():
-    # 获取所有有音频的文章
-    audio_files = sorted(glob.glob(os.path.join(AUDIO_DIR, '*.mp3')), reverse=True)
+    # 只扫描 posts/ 根目录的 HTML 文件
+    all_html = glob.glob(os.path.join(POSTS_DIR, '*.html'))
     
-    entries = []
-    skipped = 0
+    official_articles = []
+    skipped_non_official = 0
+    skipped_no_audio = 0
     
-    for audio_path in audio_files:
-        slug = os.path.basename(audio_path).replace('.mp3', '')
-        date = slug[:10]  # 2026-12-21
+    for html_path in all_html:
+        filename = os.path.basename(html_path)
         
-        title, tag = extract_article_info(slug)
-        if title is None:
-            skipped += 1
+        # 检查是否是正式文章格式（YYYY-MM-DD-*.html）
+        match = OFFICIAL_PATTERN.match(filename)
+        if not match:
+            skipped_non_official += 1
             continue
         
-        entry = make_entry(slug, title, tag, date)
-        entries.append(entry)
+        date = match.group(1)
+        slug = filename.replace('.html', '')
+        
+        # 检查是否有对应音频
+        audio_path = os.path.join(AUDIO_DIR, f'{slug}.mp3')
+        if not os.path.exists(audio_path):
+            skipped_no_audio += 1
+            continue
+        
+        # 提取文章信息
+        title, tag = extract_article_info(slug)
+        if title is None:
+            continue
+        
+        official_articles.append({
+            'slug': slug,
+            'title': title,
+            'tag': tag,
+            'date': date
+        })
     
-    print(f"找到 {len(audio_files)} 个音频文件")
-    print(f"生成 {len(entries)} 个播客条目")
-    print(f"跳过 {skipped} 个 (HTML 不存在)")
+    # 按日期倒序排列
+    official_articles.sort(key=lambda x: x['date'], reverse=True)
+    
+    print(f"扫描 {len(all_html)} 个 HTML 文件")
+    print(f"正式文章: {len(official_articles)} 个")
+    print(f"跳过非正式: {skipped_non_official} 个")
+    print(f"跳过无音频: {skipped_no_audio} 个")
+    
+    # 生成播客条目
+    entries = [make_entry(a['slug'], a['title'], a['tag'], a['date']) for a in official_articles]
     
     # 读取现有 podcast.html
     with open(PODCAST_FILE, 'r', encoding='utf-8') as f:
@@ -87,14 +124,17 @@ def main():
         print("错误：找不到播客列表开始位置")
         return
     
-    # 找到播客列表结束位置（最后一个 podcast-item 的 </div> before site-footer）
-    # 兼容空行 variations
-    import re as _re
-    footer_match = _re.search(r'</div>\s*\n\s*<footer class="site-footer">', podcast_content)
-    if footer_match:
-        # list_end 指向最后一个 </div> 的结尾
-        list_end = footer_match.start() + len('</div>')
-    else:
+    # 找到播客列表结束位置
+    # 查找最后一个 </div> 在 podcast-list 之后
+    list_end_marker = '</div>\n</div>\n<footer'
+    list_end = podcast_content.find(list_end_marker)
+    
+    if list_end == -1:
+        # 尝试另一个结束标记
+        list_end_marker = '</div>\n<footer'
+        list_end = podcast_content.find(list_end_marker)
+    
+    if list_end == -1:
         print("错误：找不到播客列表结束位置")
         return
     
@@ -120,6 +160,7 @@ def main():
         f.write(new_content)
     
     print(f"✅ 播客页面已更新：{PODCAST_FILE}")
+    print(f"   只包含正式文章（日期格式），排除了 {skipped_non_official} 个非正式文件")
 
 if __name__ == '__main__':
     main()
