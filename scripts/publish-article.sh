@@ -190,19 +190,31 @@ posts = Path('posts')
 articles = []
 for f in sorted(posts.glob('*.html'), reverse=True):
     name = f.stem
+    # 只处理日期格式的文章
+    if not re.match(r'^\d{4}-\d{2}-\d{2}', name):
+        continue
     c = f.read_text(errors='ignore')
     title_m = re.search(r'<h1[^>]*>(.*?)</h1>', c)
     title = title_m.group(1).strip() if title_m else name
-    date_m = re.search(r'post-date\">(\d{4}-\d{2}-\d{2})', c) or re.search(r'(\d{4}-\d{2}-\d{2})', c[:3000])
+    # 从文件名提取日期
+    date_m = re.match(r'(\d{4}-\d{2}-\d{2})', name)
     date = date_m.group(1) if date_m else ''
     desc_m = re.search(r'article-subtitle[^>]*>(.*?)</p>', c) or re.search(r'post-subtitle[^>]*>(.*?)</p>', c)
     desc = desc_m.group(1).strip()[:200] if desc_m else ''
-    cat_m = re.search(r'tag-(\w+)', c)
-    cat_map = {'early':'🌅 早鸟','noon':'☀️ 午间','afternoon':'🌤️ 下午','evening':'🌙 晚间','night':'🌙 晚间','hot':'🔥 热点','security':'🔒 安全','infra':'🏗️ 基础设施'}
-    category = cat_map.get(cat_m.group(1), '📝 文章') if cat_m else '📝 文章'
+    # 根据文件名中的时段标识确定category
+    if '-early-' in name or '-morning-' in name:
+        category = '🌅 早鸟'
+    elif '-noon-' in name or '-midday-' in name:
+        category = '☀️ 午间'
+    elif '-afternoon-' in name:
+        category = '🌤️ 下午'
+    elif '-evening-' in name or '-night-' in name:
+        category = '🌙 晚间'
+    else:
+        category = '🔥 热点'
     wc = len(re.sub(r'<[^>]+>', '', c))
     read_time = max(3, wc // 300)
-    articles.append({'filename': f.name, 'title': title[:100], 'date': date, 'category': category, 'description': desc, 'read_time': f'{read_time} 分钟', 'url': f'/posts/{name}'})
+    articles.append({'filename': f.name, 'title': title[:100], 'date': date, 'category': category, 'description': desc, 'read_time': f'{read_time} 分钟', 'url': f'/posts/{name}.html'})
 with open('articles.json', 'w') as f:
     json.dump(articles, f, ensure_ascii=False, indent=2)
 print(f'✅ articles.json已同步：{len(articles)} 篇')
