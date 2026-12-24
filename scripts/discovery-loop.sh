@@ -28,7 +28,7 @@ fi
 
 # 检查2: articles.json 与 posts/ 一致性
 ARTICLE_COUNT=$(python3 -c "import json; print(len(json.load(open('articles.json'))))" 2>/dev/null || echo 0)
-POST_COUNT=$(find posts/ -name '*.html' 2>/dev/null | wc -l)
+POST_COUNT=$(find posts/ -maxdepth 1 -name '*.html' 2>/dev/null | wc -l)
 DIFF=$((POST_COUNT - ARTICLE_COUNT))
 if [ "$DIFF" -gt 2 ] || [ "$DIFF" -lt -2 ]; then
     ISSUES=$((ISSUES + 1))
