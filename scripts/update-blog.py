@@ -16,6 +16,8 @@ def extract_article_info(article_file):
     
     # 提取标题
     title_match = re.search(r'<h1 class="article-title">(.*?)</h1>', content)
+    if not title_match:
+        title_match = re.search(r'<h1>(.*?)</h1>', content)
     title = title_match.group(1) if title_match else "未知标题"
     
     # 提取副标题
