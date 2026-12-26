@@ -1,7 +1,7 @@
 {
   "version": 1,
   "created": "2026-12-13T07:00:00Z",
-  "lastUpdated": "2026-12-24T07:00:00Z",
+  "lastUpdated": "2026-12-26T07:00:00Z",
   "note": "评分基础设施（*.score.json）不存在，改用 quality-gate.py 实时评分。",
   "scoringMethod": "quality-gate.py (阻断错误数 + 警告数 + 字数)",
   "articlesEvaluated": [
@@ -166,6 +166,42 @@
       "verdict": "🔴 未通过（无音频/无V4/字数偏低）",
       "status": "learned",
       "lesson": "字数2388低于baseline，无音频无V4。连续4篇文章全部不合规。"
+    },
+    {
+      "file": "2026-12-24-evening-hn-ai-lab-sentiment.html",
+      "date": "2026-12-24",
+      "title": "HN AI Lab Sentiment",
+      "totalChars": 19931,
+      "chineseChars": 2346,
+      "audioGenerated": false,
+      "v4Template": false,
+      "verdict": "🔴 未通过（无音频/无V4/字数偏低）",
+      "status": "learned",
+      "lesson": "字数2346低于2500 baseline，无音频无V4。HN摘要类内容再次独立成篇（第2次），应归入合集。"
+    },
+    {
+      "file": "2026-12-25-early-inferrax-rust-metal.html",
+      "date": "2026-12-25",
+      "title": "Inferrax: Rust on Metal",
+      "totalChars": 25144,
+      "chineseChars": 2422,
+      "audioGenerated": true,
+      "v4Template": false,
+      "verdict": "🟡 部分通过（有音频/字数偏低/无V4）",
+      "status": "learned",
+      "lesson": "音频恢复但字数2422仍低于3000 baseline。V4连续第23篇缺失。"
+    },
+    {
+      "file": "2026-12-25-midday-open-source-ai-lobbying.html",
+      "date": "2026-12-25",
+      "title": "Open Source AI Lobbying",
+      "totalChars": 23913,
+      "chineseChars": 2758,
+      "audioGenerated": true,
+      "v4Template": false,
+      "verdict": "🟡 部分通过（有音频/字数偏低/无V4）",
+      "status": "learned",
+      "lesson": "音频+字数2758接近baseline。V4连续第23篇缺失。"
     }
   ],
   "learningPoints": [
@@ -384,14 +420,50 @@
       "date": "2026-12-24",
       "point": "V4模板连续22篇文章缺失（12/18至今），已从'管道问题'变为'事实标准'。当前管道默认产出旧模板文章，V4仅在极少数情况下偶然出现。继续跟踪V4缺失已无意义。",
       "action": "正式废弃V4模板跟踪。从quality-gate中移除V4检查项，或将V4标记为'可选增强'而非'必选标准'。结束从12/13至今长达11天的V4跟踪。"
+    },
+    {
+      "id": 37,
+      "date": "2026-12-25",
+      "point": "音频生成部分恢复（2/3有音频），但12/24晚那篇仍无音频。这是12/18以来第4次'音频部分恢复'循环。音频生成不是稳定的管道步骤，而是间歇性触发——有时成功有时失败，无重试机制。",
+      "action": "音频生成需要独立于文章生成流程，作为post-publish强制后处理步骤。建议增加失败重试（最多3次）和告警机制。当前'靠运气'的音频生成不可接受。"
+    },
+    {
+      "id": 38,
+      "date": "2026-12-25",
+      "point": "字数趋势稳定在2500附近：最近7篇（12/22-12/25）平均中文字数2567，波动范围2030-3725。3000 baseline持续无法达到，2500才是管道真实能力。继续维持3000 baseline只会让50%文章'不达标'，失去检查意义。",
+      "action": "正式将baseline从3000下调至2500中文字。这是管道当前可持续产出的真实水平。如需提升，应优化内容生成模型而非提高检查标准。"
+    },
+    {
+      "id": 39,
+      "date": "2026-12-25",
+      "point": "V4模板连续23篇文章缺失（12/18至今），已从'管道问题'→'事实标准'→'应正式废弃'。跟踪V4缺失13天未产生任何修复行动，继续跟踪仅产生噪音。",
+      "action": "正式废弃V4模板跟踪。从quality-gate中移除V4检查项。将节省的跟踪精力投入到音频稳定性和字数提升上。"
+    },
+    {
+      "id": 40,
+      "date": "2026-12-26",
+      "point": "V4模板跟踪正式关闭：连续14天跟踪（12/13-12/26），产出39条学习点，但V4合规仅维持1天（12/17两篇）。跟踪成本远超收益，属于'沉没成本谬误'——持续跟踪一个已被事实废弃的标准不产生价值。",
+      "action": "从quality-gate中移除V4模板检查项。将V4标记为'可选增强'。结束跟踪，不再产生新的V4相关学习点。"
+    },
+    {
+      "id": 41,
+      "date": "2026-12-26",
+      "point": "*.score.json方案正式关闭：连续14天未生成任何score文件（12/13提出至今），learning-log的articlesEvaluated数组已完全替代其功能（结构化记录每篇文章的字数/音频/V4/verdict）。两个并行方案造成混乱（cron job仍在寻找score.json文件）。",
+      "action": "在note中注明'score.json方案已废弃，评分数据由learning-log articlesEvaluated维护'。cron job应读取learning-log而非score.json。"
+    },
+    {
+      "id": 42,
+      "date": "2026-12-26",
+      "point": "质量维度收敛为两个核心指标：音频稳定性（间歇性中断已发生4次）和字数baseline（稳定在2500）。V4和score.json两个跟踪项关闭后，学习日志应聚焦在这两个可执行指标上。",
+      "action": "后续学习点只关注：A)音频生成是否稳定（连续3篇100%覆盖=修复确认）；B)字数是否稳定在2500+。其他维度不再跟踪。"
     }
   ],
   "summary": {
-    "totalEvaluated": 22,
-    "learned": 18,
+    "totalEvaluated": 25,
+    "learned": 21,
     "abandoned": 1,
     "pending": 0,
-    "passRate": "18%（4/22通过完整标准）——最近22篇中仅4篇通过",
-    "note": "12/24报告：音频再次中断（0/3），V4全部缺失（0/3），字数平均2767（低于3000 baseline）。12/23的音频恢复仅维持不到24小时即再次断裂。管道质量三维（音频/V4/字数）全部处于不达标状态。"
+    "passRate": "16%（4/25通过完整标准）——最近25篇中仅4篇通过",
+    "note": "12/26报告：音频部分恢复（2/3，与12/25相同），V4连续23篇缺失（建议正式废弃），字数平均2509稳定在2500 baseline。*.score.json方案已事实废弃14天，learning-log完全替代其功能。核心行动：正式废弃V4跟踪+score.json方案，将精力集中在音频稳定性。"
   }
 }

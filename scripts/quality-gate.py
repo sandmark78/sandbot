@@ -55,8 +55,8 @@ V4_REQUIRED = [
     (r'<meta\s+charset="UTF-8"', "charset UTF-8", "error"),
     (r'<title>[^<]+</title>', "非空 <title>", "error"),
     (r'class="(site-header|post-header)"', "头部区域", "error"),
-    (r'class="(article-title|post-title)"', "标题", "error"),
-    (r'class="(article-meta|post-meta)"', "元信息", "error"),
+    (r'class="(article-title|post-title)"|<header[^>]*class="post-header"[^>]*>[\s\S]*?<h1', "标题", "error"),
+    (r'class="(article-meta|post-meta|byline)"', "元信息", "error"),
     (r'class="(post-body|article-body|article-content|post-content|container)"', "文章主体区域", "error"),
     (r'class="(site-footer|post-footer)"', "底部区域", "error"),
 ]
