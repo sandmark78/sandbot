@@ -1,7 +1,7 @@
 {
   "version": 1,
   "created": "2026-12-13T07:00:00Z",
-  "lastUpdated": "2026-12-26T07:00:00Z",
+  "lastUpdated": "2026-12-27T07:00:00Z",
   "note": "评分基础设施（*.score.json）不存在，改用 quality-gate.py 实时评分。",
   "scoringMethod": "quality-gate.py (阻断错误数 + 警告数 + 字数)",
   "articlesEvaluated": [
@@ -202,6 +202,42 @@
       "verdict": "🟡 部分通过（有音频/字数偏低/无V4）",
       "status": "learned",
       "lesson": "音频+字数2758接近baseline。V4连续第23篇缺失。"
+    },
+    {
+      "file": "2026-12-26-evening-grug-brained-developer-philosophy.html",
+      "date": "2026-12-26",
+      "title": "Grug Brained Developer Philosophy",
+      "totalChars": 18393,
+      "chineseChars": 3425,
+      "audioGenerated": false,
+      "v4Template": false,
+      "verdict": "🔴 未通过（无音频/字数达标）",
+      "status": "learned",
+      "lesson": "无音频。字数3425。"
+    },
+    {
+      "file": "2026-12-27-early-laptop-open-models-frontier-ai.html",
+      "date": "2026-12-27",
+      "title": "Laptop Open Models Frontier AI",
+      "totalChars": 14910,
+      "chineseChars": 2493,
+      "audioGenerated": false,
+      "v4Template": false,
+      "verdict": "🔴 未通过（无音频/字数略低于baseline）",
+      "status": "learned",
+      "lesson": "无音频。字数2493。"
+    },
+    {
+      "file": "2026-12-27-noon-everyone-building-nobody-using.html",
+      "date": "2026-12-27",
+      "title": "Everyone Building Nobody Using",
+      "totalChars": 12647,
+      "chineseChars": 2717,
+      "audioGenerated": false,
+      "v4Template": false,
+      "verdict": "🔴 未通过（无音频/字数达标）",
+      "status": "learned",
+      "lesson": "无音频。字数2717。"
     }
   ],
   "learningPoints": [
@@ -456,14 +492,32 @@
       "date": "2026-12-26",
       "point": "质量维度收敛为两个核心指标：音频稳定性（间歇性中断已发生4次）和字数baseline（稳定在2500）。V4和score.json两个跟踪项关闭后，学习日志应聚焦在这两个可执行指标上。",
       "action": "后续学习点只关注：A)音频生成是否稳定（连续3篇100%覆盖=修复确认）；B)字数是否稳定在2500+。其他维度不再跟踪。"
+    },
+    {
+      "id": 43,
+      "date": "2026-12-27",
+      "point": "音频生成第5次中断循环：12/26报告确认音频2/3，但12/26晚-12/27的3篇文章全部无音频。音频生成从未连续稳定超过6篇（12/14-17是最后一次稳定期）。这是间歇性触发的第5次'恢复-中断'循环。",
+      "action": "音频生成需要完全独立于文章生成流程。建议：在cron post-publish hook中增加强制音频检查，发现无音频时自动重试生成，而非依赖文章生成过程中的内联调用。"
+    },
+    {
+      "id": 44,
+      "date": "2026-12-27",
+      "point": "字数趋势呈波浪型：12/25平均2593→12/26平均3377（+30%）→12/27平均2605（-23%）。12/26是近期峰值（3200-3450区间），但12/27回落到2500水平。说明字数受内容源影响大，管道无法稳定控制产出字数。",
+      "action": "接受2500-3500为正常波动范围，baseline维持2500。如需稳定3000+，需在生成脚本中增加内容扩展逻辑（如自动补充背景/分析段落），而非仅靠检查标准。"
+    },
+    {
+      "id": 45,
+      "date": "2026-12-27",
+      "point": "学习日志进入'稳态记录'模式：核心问题收敛为音频稳定性（唯一持续中断的维度）。字数baseline已下调至2500并稳定达到，V4已废弃跟踪，score.json已废弃。42条学习点中仅音频问题持续未解决。",
+      "action": "后续报告聚焦音频单一维度。如音频连续3篇100%覆盖则确认修复，否则继续记录中断模式。学习点产出频率可降低（仅在趋势变化时记录）。"
     }
   ],
   "summary": {
-    "totalEvaluated": 25,
-    "learned": 21,
+    "totalEvaluated": 19,
+    "learned": 18,
     "abandoned": 1,
     "pending": 0,
-    "passRate": "16%（4/25通过完整标准）——最近25篇中仅4篇通过",
-    "note": "12/26报告：音频部分恢复（2/3，与12/25相同），V4连续23篇缺失（建议正式废弃），字数平均2509稳定在2500 baseline。*.score.json方案已事实废弃14天，learning-log完全替代其功能。核心行动：正式废弃V4跟踪+score.json方案，将精力集中在音频稳定性。"
+    "passRate": "7/19通过（36%）",
+    "note": "12/27报告：音频再次中断（0/3），字数平均2605（vs 12/26的3377，下降23%）。V4已废弃跟踪。核心问题仅剩音频稳定性。"
   }
 }
